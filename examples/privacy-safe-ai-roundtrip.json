@@ -1,0 +1,91 @@
+{
+	"name": "Privacy-Safe AI Round Trip with Maskera",
+	"nodes": [
+		{
+			"parameters": {},
+			"id": "de89a475-36cc-43a0-9e32-8424ab3b8439",
+			"name": "Run Demo",
+			"type": "n8n-nodes-base.manualTrigger",
+			"typeVersion": 1,
+			"position": [-640, 0]
+		},
+		{
+			"parameters": {
+				"assignments": {
+					"assignments": [
+						{
+							"id": "a1682ac6-b9ee-4996-bc7e-a0e02c0cc79e",
+							"name": "supportRequest",
+							"value": "Personnummer 19900101-2385, telefon 070-174 06 58, e-post anna@example.com. Kunden bor på Sveavägen 44 och vill avsluta sitt avtal.",
+							"type": "string"
+						}
+					]
+				},
+				"options": {}
+			},
+			"id": "c90a3f0c-432d-4a99-a408-82a64ff9d873",
+			"name": "Create Synthetic Request",
+			"type": "n8n-nodes-base.set",
+			"typeVersion": 3.4,
+			"position": [-416, 0]
+		},
+		{
+			"parameters": {
+				"operation": "redact",
+				"sourceText": "={{ $json.supportRequest }}",
+				"detectionMode": "extended"
+			},
+			"id": "2b1f0bcf-a268-4793-9c6c-42bf01669687",
+			"name": "Mask PII Locally",
+			"type": "n8n-nodes-maskera.maskera",
+			"typeVersion": 1,
+			"position": [-192, 0]
+		},
+		{
+			"parameters": {
+				"jsCode": "const item = $input.first().json;\n\nreturn [{\n  json: {\n    maskedSummary: `Support summary (masked): ${item.maskedText}`,\n    restoreMap: item.restoreMap,\n  },\n}];"
+			},
+			"id": "82e15fce-46b3-4a48-b2d3-3d47ce3af2ac",
+			"name": "Mock External AI",
+			"type": "n8n-nodes-base.code",
+			"typeVersion": 2,
+			"position": [32, 0]
+		},
+		{
+			"parameters": {
+				"operation": "restore",
+				"processedText": "={{ $json.maskedSummary }}",
+				"restoreMap": "={{ $json.restoreMap }}"
+			},
+			"id": "862ee46b-1158-4e50-9df0-b5b197a8be5f",
+			"name": "Restore Placeholders Locally",
+			"type": "n8n-nodes-maskera.maskera",
+			"typeVersion": 1,
+			"position": [256, 0]
+		}
+	],
+	"pinData": {},
+	"connections": {
+		"Run Demo": {
+			"main": [[{ "node": "Create Synthetic Request", "type": "main", "index": 0 }]]
+		},
+		"Create Synthetic Request": {
+			"main": [[{ "node": "Mask PII Locally", "type": "main", "index": 0 }]]
+		},
+		"Mask PII Locally": {
+			"main": [[{ "node": "Mock External AI", "type": "main", "index": 0 }]]
+		},
+		"Mock External AI": {
+			"main": [[{ "node": "Restore Placeholders Locally", "type": "main", "index": 0 }]]
+		}
+	},
+	"active": false,
+	"settings": {
+		"executionOrder": "v1"
+	},
+	"versionId": "6052976d-f597-4d69-8104-fe93240e909a",
+	"meta": {
+		"templateCredsSetupCompleted": true
+	},
+	"tags": []
+}

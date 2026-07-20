@@ -1,0 +1,7 @@
+n8n-nodes-maskera includes source code from @maskera/core 0.4.4:
+https://github.com/joelhagvall/maskera
+
+Copyright 2026 Joel Hägvall
+
+The embedded source and this package are licensed under the MIT License.
+See LICENSE for the full license text.

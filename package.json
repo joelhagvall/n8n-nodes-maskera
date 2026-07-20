@@ -1,0 +1,59 @@
+{
+	"name": "n8n-nodes-maskera",
+	"version": "0.1.0",
+	"description": "Redact and restore Swedish PII locally in n8n workflows with Maskera.",
+	"license": "MIT",
+	"homepage": "https://github.com/joelhagvall/n8n-nodes-maskera",
+	"keywords": [
+		"n8n-community-node-package",
+		"n8n",
+		"maskera",
+		"pii",
+		"redaction",
+		"privacy",
+		"swedish"
+	],
+	"author": {
+		"name": "Joel Hägvall",
+		"email": "joel.hagvall1@gmail.com"
+	},
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/joelhagvall/n8n-nodes-maskera.git"
+	},
+	"scripts": {
+		"build": "n8n-node build",
+		"build:watch": "tsc --watch",
+		"dev": "n8n-node dev",
+		"lint": "n8n-node lint",
+		"lint:fix": "n8n-node lint --fix",
+		"test": "vitest run",
+		"test:watch": "vitest",
+		"release": "n8n-node release",
+		"prepublishOnly": "n8n-node prerelease"
+	},
+	"files": [
+		"dist",
+		"!dist/tsconfig.tsbuildinfo",
+		"NOTICE"
+	],
+	"n8n": {
+		"n8nNodesApiVersion": 1,
+		"strict": true,
+		"credentials": [],
+		"nodes": [
+			"dist/nodes/Maskera/Maskera.node.js"
+		]
+	},
+	"devDependencies": {
+		"@n8n/node-cli": "*",
+		"eslint": "9.32.0",
+		"prettier": "3.6.2",
+		"release-it": "^19.0.4",
+		"typescript": "5.9.2",
+		"vitest": "^4.1.0"
+	},
+	"peerDependencies": {
+		"n8n-workflow": "*"
+	}
+}
