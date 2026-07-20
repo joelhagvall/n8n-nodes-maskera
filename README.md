@@ -47,9 +47,12 @@ Personnummer [PERSONNUMMER_1], telefon [TELEFON_1], e-post [EPOST_1].
 ```
 
 The included [`examples/privacy-safe-ai-roundtrip.json`](examples/privacy-safe-ai-roundtrip.json)
-is an importable workflow that runs without API credentials. It uses a Code node to stand in
-for an external AI service; replace that node with your preferred AI integration when testing
-a real workflow.
+is an importable workflow for the local `n8n-node dev` environment and runs without API
+credentials. The development loader registers local nodes under the `CUSTOM` package name.
+The example uses a Code node to stand in for an external AI service; replace that node with
+your preferred AI integration when testing a real workflow.
+
+![Successful local n8n workflow run using synthetic data](docs/images/privacy-safe-ai-roundtrip.png)
 
 ## Local development
 

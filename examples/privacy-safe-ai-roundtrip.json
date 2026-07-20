@@ -37,7 +37,7 @@
 			},
 			"id": "2b1f0bcf-a268-4793-9c6c-42bf01669687",
 			"name": "Mask PII Locally",
-			"type": "n8n-nodes-maskera.maskera",
+			"type": "CUSTOM.maskera",
 			"typeVersion": 1,
 			"position": [-192, 0]
 		},
@@ -59,7 +59,7 @@
 			},
 			"id": "862ee46b-1158-4e50-9df0-b5b197a8be5f",
 			"name": "Restore Placeholders Locally",
-			"type": "n8n-nodes-maskera.maskera",
+			"type": "CUSTOM.maskera",
 			"typeVersion": 1,
 			"position": [256, 0]
 		}
