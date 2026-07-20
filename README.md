@@ -52,7 +52,7 @@ credentials. The development loader registers local nodes under the `CUSTOM` pac
 The example uses a Code node to stand in for an external AI service; replace that node with
 your preferred AI integration when testing a real workflow.
 
-![Successful local n8n workflow run using synthetic data](docs/images/privacy-safe-ai-roundtrip.png)
+![Maskera replacing four types of Swedish PII with local placeholders in n8n](docs/images/privacy-safe-ai-roundtrip.png)
 
 ## Local development
 
