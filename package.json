@@ -29,6 +29,7 @@
 		"lint:fix": "n8n-node lint --fix",
 		"sync:core": "node scripts/sync-maskera-core.mjs",
 		"check:core": "node scripts/check-maskera-core.mjs",
+		"harness:install": "node scripts/install-hooks.mjs",
 		"test": "vitest run --sequence.shuffle",
 		"test:watch": "vitest",
 		"release": "n8n-node release",
