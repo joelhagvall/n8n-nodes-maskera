@@ -10,6 +10,19 @@ import { NodeConnectionTypes, NodeOperationError } from 'n8n-workflow';
 import { maskText, parseRestoreMap, restoreText } from './Maskera.utils';
 import type { DetectionMode } from './Maskera.utils';
 
+const SAFE_ERROR_MESSAGES = new Set<string>([
+	'Unsupported operation',
+	'Text must be a string',
+	'Detection Mode must be "standard" or "extended"',
+	'Restore Map must be valid JSON',
+	'Restore Map must be a JSON object',
+	'Restore Map must contain non-empty placeholder keys and string values',
+]);
+
+function isDetectionMode(value: unknown): value is DetectionMode {
+	return value === 'standard' || value === 'extended';
+}
+
 export class Maskera implements INodeType {
 	description: INodeTypeDescription = {
 		displayName: 'Maskera',
@@ -131,11 +144,21 @@ export class Maskera implements INodeType {
 
 		for (let itemIndex = 0; itemIndex < items.length; itemIndex++) {
 			try {
-				const operation = this.getNodeParameter('operation', itemIndex) as string;
+				const operation = this.getNodeParameter('operation', itemIndex);
 
 				if (operation === 'redact') {
-					const sourceText = this.getNodeParameter('sourceText', itemIndex) as string;
-					const detectionMode = this.getNodeParameter('detectionMode', itemIndex) as DetectionMode;
+					const sourceText = this.getNodeParameter('sourceText', itemIndex);
+					if (typeof sourceText !== 'string') {
+						throw new NodeOperationError(this.getNode(), 'Text must be a string', { itemIndex });
+					}
+					const detectionMode = this.getNodeParameter('detectionMode', itemIndex, 'standard');
+					if (!isDetectionMode(detectionMode)) {
+						throw new NodeOperationError(
+							this.getNode(),
+							'Detection Mode must be "standard" or "extended"',
+							{ itemIndex },
+						);
+					}
 					const result = maskText(sourceText, detectionMode);
 
 					returnData.push({
@@ -152,8 +175,19 @@ export class Maskera implements INodeType {
 				}
 
 				if (operation === 'restore') {
-					const processedText = this.getNodeParameter('processedText', itemIndex) as string;
-					const restoreMapResult = parseRestoreMap(this.getNodeParameter('restoreMap', itemIndex));
+					const processedText = this.getNodeParameter('processedText', itemIndex);
+					if (typeof processedText !== 'string') {
+						throw new NodeOperationError(this.getNode(), 'Text must be a string', { itemIndex });
+					}
+					let rawRestoreMap: unknown;
+					try {
+						rawRestoreMap = this.getNodeParameter('restoreMap', itemIndex);
+					} catch {
+						throw new NodeOperationError(this.getNode(), 'Restore Map must be valid JSON', {
+							itemIndex,
+						});
+					}
+					const restoreMapResult = parseRestoreMap(rawRestoreMap);
 
 					if (!restoreMapResult.ok) {
 						throw new NodeOperationError(this.getNode(), restoreMapResult.error, { itemIndex });
@@ -171,11 +205,14 @@ export class Maskera implements INodeType {
 					continue;
 				}
 
-				throw new NodeOperationError(this.getNode(), `Unsupported operation: ${operation}`, {
+				throw new NodeOperationError(this.getNode(), 'Unsupported operation', {
 					itemIndex,
 				});
 			} catch (error) {
-				const message = error instanceof Error ? error.message : String(error);
+				const rawMessage = error instanceof Error ? error.message : '';
+				const message = SAFE_ERROR_MESSAGES.has(rawMessage)
+					? rawMessage
+					: 'Maskera operation failed';
 
 				if (this.continueOnFail()) {
 					returnData.push({
