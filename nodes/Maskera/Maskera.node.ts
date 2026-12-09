@@ -98,6 +98,7 @@ export class Maskera implements INodeType {
 					},
 				],
 				default: 'standard',
+				required: true,
 				description: 'Whether to include opt-in heuristic detectors',
 				displayOptions: {
 					show: {
